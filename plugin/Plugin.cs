@@ -24,7 +24,11 @@ public class Plugin : BaseUnityPlugin
     static readonly string[] Args = Environment.GetCommandLineArgs();
     readonly bool rlMode = Args.Contains("-goi-rl");
     readonly bool dump = Args.Contains("-goi-dump");
+#if GOI_186
+    readonly bool native = false; // The recorder's native Box2D layout is specific to Unity 2020.
+#else
     readonly bool native = Args.Contains("-goi-native");
+#endif
 
     Rigidbody2D pot;
     float nextLog, dumpAt = float.MaxValue;
@@ -36,16 +40,45 @@ public class Plugin : BaseUnityPlugin
     {
         if (Args.Contains("-goi-colliders")) ColliderOverlay.Enable();
         if (!rlMode) return;
+#if GOI_186
+        string saveRoot = StrArg("-goi-save-root");
+        if (string.IsNullOrEmpty(saveRoot) || !Directory.Exists(saveRoot))
+        {
+            Logger.LogError("Pass -goi-save-root with an existing directory for isolated RL saves.");
+            Environment.Exit(2);
+            return;
+        }
+        RlProfile.Root = Path.GetFullPath(saveRoot);
+        if (Args.Contains("-goi-native")) Logger.LogWarning("Native recording is unavailable on game version 1.86.");
+#endif
         Application.runInBackground = true; // off in the game's player settings, so unfocused instances would stall
         AudioListener.volume = 0f; // RL games start silent; rendering for a film turns the sound on (Game.SetRender)
         AudioListener.pause = true;
         Patches.Log = Logger;
         var harmony = Harmony.CreateAndPatchAll(typeof(Patches));
+#if GOI_186
+        try
+        {
+            harmony.PatchAll(typeof(RlProfile));
+            harmony.PatchAll(typeof(NoSteamProgress));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError($"Cannot isolate RL saves: {ex}");
+            Environment.Exit(2);
+            return;
+        }
+#endif
         harmony.PatchAll(typeof(VirtualMouse));
         NativeBox2D.Enabled = native;  // native memory reads and the step recorder: only with -goi-native
         if (native) RecordHooks.Install(harmony, Logger); // the step recorder's event hooks (GameRecord.cs), each guarded
         int patched = harmony.GetPatchedMethods().Count();
         Logger.LogInfo($"RL mode: {patched} methods patched");
+    }
+
+    void Start()
+    {
+        if (!rlMode) return;
         server = new Server(IntArg("-goi-port", 5555), Logger, IntArg("-goi-connect", 0), StrArg("-goi-host"));
         StartCoroutine(AnswerFrameRequests());
         SceneManager.sceneLoaded += (scene, _) => { if (scene.name == "Mian") game = new Game(); }; // before Start(): authored start pose
@@ -124,6 +157,38 @@ public class Plugin : BaseUnityPlugin
         return i >= 0 && i + 1 < Args.Length && int.TryParse(Args[i + 1], out var v) ? v : fallback;
     }
 }
+
+#if GOI_186
+// BepInEx loads the plugin at SaveBootstrap.Initialize, before the game's save repository opens.
+[HarmonyPatch(typeof(GamePrefs), nameof(GamePrefs.Initialize))]
+static class RlProfile
+{
+    public static string Root;
+
+    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        var getter = AccessTools.PropertyGetter(typeof(Application), nameof(Application.persistentDataPath));
+        var code = instructions.ToList();
+        code.Single(instruction => instruction.Calls(getter)).operand =
+            AccessTools.Method(typeof(RlProfile), nameof(SaveRoot));
+        return code;
+    }
+
+    static string SaveRoot() => Root;
+}
+
+[HarmonyPatch]
+static class NoSteamProgress
+{
+    static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(SteamProgressSync), "OnEnable");
+        yield return AccessTools.Method(typeof(SteamProgressSync), "Update");
+    }
+
+    static bool Prefix() => false;
+}
+#endif
 
 // Installed in RL mode only. The game's controller reads the mouse through Rewired; the agent's virtual mouse replaces
 // it (and the gamepad sticks read 0), so a real mouse can't reach RL games either.

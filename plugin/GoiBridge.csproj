@@ -9,6 +9,11 @@
     <Managed>$(GameDir)\GettingOverIt_Data\Managed</Managed>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Goi186)' == 'true'">
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <DefineConstants>$(DefineConstants);GOI_186</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <Reference Include="BepInEx" HintPath="$(GameDir)\BepInEx\core\BepInEx.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(GameDir)\BepInEx\core\0Harmony.dll" Private="false" />

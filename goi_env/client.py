@@ -67,6 +67,8 @@ def start(game_dir, port=None, width=640, height=360, args=(), headless=None, **
     headless = headless and not config.get("render")
     if headless:
         args = ("-batchmode", "-nographics", *args)
+    if save_root := os.environ.get("GOI_SAVE_ROOT"):
+        args = (*args, "-goi-save-root", str(Path(save_root).resolve()))
     with _one_game_starting():
         proc = subprocess.Popen([str(exe), "-goi-rl", "-goi-port", str(port), "-screen-fullscreen", "0",
                                  "-screen-width", str(width), "-screen-height", str(height), *args], cwd=game_dir)

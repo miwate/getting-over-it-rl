@@ -23,7 +23,7 @@ and any moment can be saved and loaded.
 
 ## Requirements
 
-- Windows x64 and the game on Steam (version 1.7).
+- Windows x64 and the game on Steam. Use the standard setup for 1.7. See the 1.86 setup below for the Unity 6 build.
 - [BepInEx 5.4.23.5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5) (x64).
 - .NET SDK 6 or newer.
 - [uv](https://docs.astral.sh/uv/) and Python 3.10+.
@@ -56,6 +56,34 @@ and any moment can be saved and loaded.
    ```
 
    It starts the game, runs every command and checks that replays match.
+
+### Steam 1.86 on Windows
+
+Use a separate copy of the installed game directory for RL sessions. Install BepInEx 5.4.23.5 x64 there and set the
+entry point in that copy's `BepInEx/config/BepInEx.cfg` before launching it.
+
+```ini
+[Preloader.Entrypoint]
+Assembly = Assembly-CSharp.dll
+Type = SaveBootstrap
+Method = Initialize
+```
+
+Point `plugin/GameDir.props` at the copy and run `dotnet build plugin -c Release -p:Goi186=true`. The loader entry
+point lets the bridge redirect the game's save repository before it opens. Build the default target for 1.7.
+
+Give each concurrent 1.86 process its own scratch save directory. Run a single smoke test with PowerShell.
+
+```powershell
+$env:GOI_SAVE_ROOT = (New-Item -ItemType Directory -Path ("goi-rl-" + [guid]::NewGuid())).FullName
+uv sync
+uv run python -m goi_env.client --game-dir "C:\PATH\TO\GOI-1.86"
+```
+
+When launching the executable manually or from WSL, pass the Windows path with `-goi-save-root`.
+In 1.86 RL mode, profile writes go to the scratch directory and Steam progress synchronization is disabled.
+The native recorder remains available on 1.7. The 1.86 bridge supports the managed observation, stepping and state
+commands.
 
 ## Usage
 

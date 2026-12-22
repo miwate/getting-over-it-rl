@@ -19,6 +19,16 @@ using UnityEngine;
 // never commit it.
 static partial class NativeBox2D
 {
+    internal static float BounceThreshold
+    {
+#if GOI_186
+        get => Physics2D.bounceThreshold;
+        set => Physics2D.bounceThreshold = value;
+#else
+        get => Physics2D.velocityThreshold;
+        set => Physics2D.velocityThreshold = value;
+#endif
+    }
     // Native reads, the step recorder and its hooks only in a game launched with -goi-native (Plugin): without it the
     // bridge's 'n', 'w', 'W' and 'g' answer empty and nothing here runs.
     internal static bool Enabled;
@@ -499,7 +509,7 @@ static partial class NativeBox2D
             ("linearSleepTolerance", () => Physics2D.linearSleepTolerance, v => Physics2D.linearSleepTolerance = v, 0.0107421875f),
             ("angularSleepTolerance", () => Physics2D.angularSleepTolerance, v => Physics2D.angularSleepTolerance = v, 2.125f),
             ("timeToSleep", () => Physics2D.timeToSleep, v => Physics2D.timeToSleep = v, 0.53125f),
-            ("velocityThreshold", () => Physics2D.velocityThreshold, v => Physics2D.velocityThreshold = v, 1.0625f),
+            ("velocityThreshold", () => BounceThreshold, v => BounceThreshold = v, 1.0625f),
         };
         var forms = new (string name, Func<float, float> f)[]
         {

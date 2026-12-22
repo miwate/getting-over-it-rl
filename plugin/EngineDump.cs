@@ -23,7 +23,7 @@ static class EngineDump
         new Json(sb, "settings").F("unity", Application.unityVersion).F("scene", scene.name)
             .F("fixedDeltaTime", Time.fixedDeltaTime).F("maximumDeltaTime", Time.maximumDeltaTime).F("timeScale", Time.timeScale)
             .F("gravity", Physics2D.gravity).F("velocityIterations", Physics2D.velocityIterations).F("positionIterations", Physics2D.positionIterations)
-            .F("velocityThreshold", Physics2D.velocityThreshold).F("maxLinearCorrection", Physics2D.maxLinearCorrection)
+            .F("velocityThreshold", NativeBox2D.BounceThreshold).F("maxLinearCorrection", Physics2D.maxLinearCorrection)
             .F("maxAngularCorrection", Physics2D.maxAngularCorrection).F("maxTranslationSpeed", Physics2D.maxTranslationSpeed)
             .F("maxRotationSpeed", Physics2D.maxRotationSpeed).F("baumgarteScale", Physics2D.baumgarteScale)
             .F("baumgarteTOIScale", Physics2D.baumgarteTOIScale).F("timeToSleep", Physics2D.timeToSleep)
