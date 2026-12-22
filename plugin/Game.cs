@@ -608,6 +608,12 @@ partial class Game
         F.MouseSnap.SetValue(pc, s.mouseSnap);
         F.PauseInput.SetValue(pc, 0f);
         F.InputsToSkip.SetValue(pc, 0);
+#if GOI_186
+        // Set when the game loads a save at startup, cleared by the first steps after it: those would drop the agent's
+        // input and move the cursor differently from every replay of them.
+        F.FirstRestoredStep.SetValue(pc, false);
+        F.WaitingForInput.SetValue(pc, false);
+#endif
         pc.loadFinished = true;
         SetContacts(hammer, F.HammerSlide, F.HammerPoints, F.HammerBuffer, s.hammerSlide, s.hammerKeys);
         SetContacts(potSounds, F.PotSlide, F.PotPoints, F.PotBuffer, s.potSlide, s.potKeys);
@@ -700,5 +706,9 @@ partial class Game
             CreditsUp = Of<GravityControl>("creditsUp"),
             GiftTime = Of<GiftSpawner>("timeInTrigger"), GiftSpawned = Of<GiftSpawner>("spawned"), GiftOpened = Of<OpenGift>("done"),
             FadeIn = Of<CameraControl>("fadeInTimer"), FadeOut = Of<CameraControl>("fadeOutTimer"), FadeAlpha = Of<CameraControl>("alpha");
+#if GOI_186
+        public static readonly FieldInfo
+            FirstRestoredStep = Of<PlayerControl>("firstRestoredStep"), WaitingForInput = Of<PlayerControl>("waitingForLoadedInput");
+#endif
     }
 }
