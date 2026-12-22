@@ -23,7 +23,9 @@ and any moment can be saved and loaded.
 
 ## Requirements
 
-- Windows x64 and the game on Steam. Use the standard setup for 1.7. See the 1.86 setup below for the Unity 6 build.
+- Windows x64 and the game on Steam. Version 1.7 is the default here. Steam installs 1.86, so either switch to the
+  `1.70` branch in the game's Properties > Betas (the password is in the developer's
+  [1.86 notes](https://store.steampowered.com/news/app/240720/view/689776572217951800)) or follow the 1.86 setup below.
 - [BepInEx 5.4.23.5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5) (x64).
 - .NET SDK 6 or newer.
 - [uv](https://docs.astral.sh/uv/) and Python 3.10+.
@@ -60,7 +62,8 @@ and any moment can be saved and loaded.
 ### Steam 1.86 on Windows
 
 Use a separate copy of the installed game directory for RL sessions. Install BepInEx 5.4.23.5 x64 there and set the
-entry point in that copy's `BepInEx/config/BepInEx.cfg` before launching it.
+entry point in that copy's `BepInEx/config/BepInEx.cfg` before launching it. BepInEx only writes this file when the game
+first starts, so create it with these lines if it isn't there.
 
 ```ini
 [Preloader.Entrypoint]
@@ -105,7 +108,10 @@ game.close()
 
 ### Training
 
-```
+The scripts find the game through `GOI_GAME_DIR` or `--game-dir`. In PowerShell
+
+```powershell
+$env:GOI_GAME_DIR = "C:\...\Getting Over It"
 uv sync --extra train
 uv run python scripts/train.py --name my-run
 uv run python scripts/evaluate.py runs/my-run/checkpoints/<checkpoint>.zip
@@ -128,6 +134,8 @@ The JAX port needs Linux or WSL and Python 3.12+ (`uv sync --extra jax`). Its te
 step recorder. His game rules and trainer are in [his fork](https://github.com/krzim/getting-over-it-rl/tree/jax-engine).
 His [network](https://huggingface.co/zimmerk4/getting-over-it-rl-jax) is the first known public agent to finish the
 game.
+
+[YuhanXingGH](https://github.com/YuhanXingGH) added support for version 1.86.
 
 ## License
 
