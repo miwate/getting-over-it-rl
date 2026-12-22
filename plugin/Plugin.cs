@@ -59,6 +59,8 @@ public class Plugin : BaseUnityPlugin
 #if GOI_186
         try
         {
+            if (RlProfile.TooLate)
+                throw new InvalidOperationException("the game opened its saves before the plugin loaded. Set the entry point in BepInEx.cfg (README, Steam 1.86).");
             harmony.PatchAll(typeof(RlProfile));
             harmony.PatchAll(typeof(NoSteamProgress));
         }
@@ -164,6 +166,12 @@ public class Plugin : BaseUnityPlugin
 static class RlProfile
 {
     public static string Root;
+
+    // The game is opening its saves, or has: redirecting them now would leave this session on the player's real save.
+    public static bool TooLate => Flag(typeof(SaveBootstrap), "starting") || Flag(typeof(GamePrefs), "initialized");
+
+    static bool Flag(Type type, string name) =>
+        (bool)(AccessTools.Field(type, name) ?? throw new MissingFieldException(type.Name, name)).GetValue(null);
 
     static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {

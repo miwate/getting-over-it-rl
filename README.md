@@ -70,7 +70,8 @@ Method = Initialize
 ```
 
 Point `plugin/GameDir.props` at the copy and run `dotnet build plugin -c Release -p:Goi186=true`. The loader entry
-point lets the bridge redirect the game's save repository before it opens. Build the default target for 1.7.
+point lets the bridge redirect the game's save repository before it opens. If the plugin loads too late for
+that, an RL session quits rather than use your real save. Build the default target for 1.7.
 
 Give each concurrent 1.86 process its own scratch save directory. Run a single smoke test with PowerShell.
 
