@@ -14,6 +14,9 @@ plugin/GameDir.props
 *.md
 !README.md
 
+# Scratch saves of 1.86 RL sessions (README): they can hold your Steam ID and a copy of your save. Never commit.
+goi-rl-*/
+
 # Hugging Face upload folder (models and video, built from runs/)
 goi-rl/
 
