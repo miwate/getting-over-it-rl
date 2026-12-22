@@ -128,6 +128,10 @@ The JAX port needs Linux or WSL and Python 3.12+ (`uv sync --extra jax`). Its te
   `BepInEx/config/BepInEx.cfg` to run more.
 - The repo contains no game files. The build references the DLLs in your install.
 
+## Contributing
+
+Issues and pull requests are welcome. Please don't include game files, decompiled code or binary files.
+
 ## Credits
 
 [krzim](https://github.com/krzim) wrote the Box2D port in JAX, and the plugin's WSL connection, native world reader and
