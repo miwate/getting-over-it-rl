@@ -73,7 +73,8 @@ Point `plugin/GameDir.props` at the copy and run `dotnet build plugin -c Release
 point lets the bridge redirect the game's save repository before it opens. If the plugin loads too late for
 that, an RL session quits rather than use your real save. Build the default target for 1.7.
 
-Give each concurrent 1.86 process its own scratch save directory. Run a single smoke test with PowerShell.
+Create a scratch save directory and run the smoke test with PowerShell. Each game the Python client starts gets its own
+subfolder there (`game-<port>`), so several can run at once.
 
 ```powershell
 $env:GOI_SAVE_ROOT = (New-Item -ItemType Directory -Path ("goi-rl-" + [guid]::NewGuid())).FullName
@@ -81,7 +82,8 @@ uv sync
 uv run python -m goi_env.client --game-dir "C:\PATH\TO\GOI-1.86"
 ```
 
-When launching the executable manually or from WSL, pass the Windows path with `-goi-save-root`.
+When launching the executable manually or from WSL, pass the Windows path with `-goi-save-root`, a different existing
+directory for each game.
 In 1.86 RL mode, profile writes go to the scratch directory and Steam progress synchronization is disabled.
 The native recorder remains available on 1.7. The 1.86 bridge supports the managed observation, stepping and state
 commands.

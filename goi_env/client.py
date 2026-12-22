@@ -68,7 +68,9 @@ def start(game_dir, port=None, width=640, height=360, args=(), headless=None, **
     if headless:
         args = ("-batchmode", "-nographics", *args)
     if save_root := os.environ.get("GOI_SAVE_ROOT"):
-        args = (*args, "-goi-save-root", str(Path(save_root).resolve()))
+        saves = Path(save_root).resolve() / f"game-{port}"  # one per game: games sharing a folder write the same files
+        saves.mkdir(exist_ok=True)
+        args = (*args, "-goi-save-root", str(saves))
     with _one_game_starting():
         proc = subprocess.Popen([str(exe), "-goi-rl", "-goi-port", str(port), "-screen-fullscreen", "0",
                                  "-screen-width", str(width), "-screen-height", str(height), *args], cwd=game_dir)
